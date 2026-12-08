@@ -78,7 +78,7 @@ function Logo({ onClick }: { onClick: () => void }) {
       className="absolute left-[calc(50%-22px)] top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[18px] font-extrabold uppercase leading-none tracking-tight whitespace-nowrap transition-opacity duration-200 hover:opacity-70 lg:static lg:translate-x-0 lg:translate-y-0"
     >
       {/* Client logo pending (Brief.md #3) — swap this wordmark for their SVG. */}
-      Brand Name
+      10X Sports
     </Link>
   )
 }

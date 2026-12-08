@@ -315,7 +315,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto max-w-7xl border-t border-white/10 px-4 py-4 text-xs text-white/50 lg:px-8">
-        © {CURRENT_YEAR} | Brand Name | All Rights Reserved.
+        © {CURRENT_YEAR} | 10X sports | All Rights Reserved.
       </div>
 
       <NewsletterModal open={newsletterOpen} onClose={() => setNewsletterOpen(false)} />
