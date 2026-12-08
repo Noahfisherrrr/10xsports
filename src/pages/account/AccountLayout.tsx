@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import { formatDate } from '../../lib/format'
@@ -8,6 +8,7 @@ import type { AccountOffer } from '../../api/contract'
 export default function AccountLayout() {
   const { user, loading, signOut } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [offer, setOffer] = useState<AccountOffer | null>(null)
 
   useEffect(() => {
@@ -16,8 +17,10 @@ export default function AccountLayout() {
 
   if (loading) return <div className="px-4 py-10 text-center text-sm">Loading…</div>
 
-  // Signed-out visitors go straight to login, as gymshark.com's /account does.
-  if (!user) return <Navigate to="/login" replace />
+  // Signed-out visitors go straight to login, as gymshark.com's /account does,
+  // and land back on the page they wanted once they sign in (Login.tsx reads
+  // this from location.state).
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
 
   async function handleSignOut() {
     await signOut()

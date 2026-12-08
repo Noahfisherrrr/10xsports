@@ -14,9 +14,11 @@
     "@stripe/stripe-js": "^10.2.1",
     "@supabase/supabase-js": "^2.119.0",
     "contentful": "^11.12.10",
+    "formik": "^2.4.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5"
+    "react-router-dom": "^7.18.5",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.4",

@@ -35,7 +35,7 @@ export default function CollectionNewArrivals() {
   const { slug } = useParams<{ slug: string }>()
   const collection = slug ? NEW_ARRIVALS_COLLECTIONS[slug as keyof typeof NEW_ARRIVALS_COLLECTIONS] : undefined
 
-  const { products, loading, sort, setSort, selected, toggleFacet, selectedPrice, setPrice, clearAll, activeFilterCount } =
+  const { products, loading, error, sort, setSort, selected, toggleFacet, selectedPrice, setPrice, clearAll, activeFilterCount } =
     useProductFilters({ category: collection?.category, sort: 'newest' })
 
   if (!collection) return <Navigate to="/shop" replace />
@@ -139,13 +139,21 @@ export default function CollectionNewArrivals() {
             {loading ? 'Loading…' : `${products.length} products`}
           </p>
 
-          <div className="mt-4 grid grid-cols-2 gap-4 lg:mt-6 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {error && !loading && (
+            <div className="mt-10 rounded-xs border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {error}
+            </div>
+          )}
 
-          {!loading && products.length === 0 && (
+          {!error && (
+            <div className="mt-4 grid grid-cols-2 gap-4 lg:mt-6 lg:grid-cols-4">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+
+          {!loading && !error && products.length === 0 && (
             <p className="mt-10 text-sm text-muted">No new arrivals match these filters.</p>
           )}
         </div>

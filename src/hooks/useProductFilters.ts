@@ -21,6 +21,7 @@ export interface UseProductFiltersBaseQuery extends Partial<ProductListOptions> 
 interface UseProductFiltersResult {
   products: Product[]
   loading: boolean
+  error: string | null
   sort: string
   setSort: (value: string) => void
   selected: Record<MultiFacet, string[]>
@@ -55,12 +56,15 @@ export function useProductFilters(baseQuery: UseProductFiltersBaseQuery = {}): U
 
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const priceRange = PRICE_RANGES.find((r) => r.slug === selectedPrice)
   const baseKey = JSON.stringify(baseQuery)
 
   useEffect(() => {
+    let active = true
     setLoading(true)
+    setError(null)
     const facetQuery = Object.fromEntries(
       MULTI_FACETS.map((key) => [key, selected[key].join(',') || undefined]),
     )
@@ -73,8 +77,21 @@ export function useProductFilters(baseQuery: UseProductFiltersBaseQuery = {}): U
         sort,
         search,
       })
-      .then(setProducts)
-      .finally(() => setLoading(false))
+      .then((result) => {
+        if (!active) return
+        setProducts(result)
+      })
+      .catch((err: unknown) => {
+        if (!active) return
+        setProducts([])
+        setError(err instanceof Error ? err.message : 'Could not load products. Please try again.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseKey, sort, search, selectedPrice, ...MULTI_FACETS.map((key) => selected[key].join(','))])
 
@@ -113,6 +130,7 @@ export function useProductFilters(baseQuery: UseProductFiltersBaseQuery = {}): U
   return {
     products,
     loading,
+    error,
     sort,
     setSort,
     selected,

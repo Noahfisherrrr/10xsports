@@ -37,7 +37,7 @@ export default function Shop() {
   const [searchParams] = useSearchParams()
   const category = searchParams.get('category') ?? 'all'
 
-  const { products, loading, sort, setSort, selected, toggleFacet, selectedPrice, setPrice, clearAll, activeFilterCount } =
+  const { products, loading, error, sort, setSort, selected, toggleFacet, selectedPrice, setPrice, clearAll, activeFilterCount } =
     useProductFilters(listQuery(category))
 
   const sections = [
@@ -137,13 +137,21 @@ export default function Shop() {
             {loading ? 'Loading…' : `${products.length} products`}
           </p>
 
-          <div className="mt-4 grid grid-cols-2 gap-4 lg:mt-6 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {error && !loading && (
+            <div className="mt-10 rounded-xs border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {error}
+            </div>
+          )}
 
-          {!loading && products.length === 0 && (
+          {!error && (
+            <div className="mt-4 grid grid-cols-2 gap-4 lg:mt-6 lg:grid-cols-4">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+
+          {!loading && !error && products.length === 0 && (
             <p className="mt-10 text-sm text-muted">No products match these filters.</p>
           )}
         </div>

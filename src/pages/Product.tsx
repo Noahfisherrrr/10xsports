@@ -24,6 +24,7 @@ export default function Product() {
 
   const [product, setProduct] = useState<ProductType | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null)
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
@@ -35,24 +36,39 @@ export default function Product() {
 
   useEffect(() => {
     if (!productId) return
+    let active = true
     setLoading(true)
+    setError(null)
     setShowSizeError(false)
 
-    api.products.getById(productId).then((p) => {
-      if (!p) {
+    api.products
+      .getById(productId)
+      .then((p) => {
+        if (!active) return
+        if (!p) {
+          setProduct(null)
+          return
+        }
+
+        addRecentlyViewed(p.id)
+        setProduct(p)
+
+        // Default to first in-stock variant if available
+        const defaultVariant = p.variants.find((v) => v.stock > 0) || p.variants[0]
+        setSelectedVariantId(defaultVariant?.id ?? null)
+      })
+      .catch((err: unknown) => {
+        if (!active) return
         setProduct(null)
-        setLoading(false)
-        return
-      }
+        setError(err instanceof Error ? err.message : 'Could not load this product. Please try again.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
 
-      addRecentlyViewed(p.id)
-      setProduct(p)
-
-      // Default to first in-stock variant if available
-      const defaultVariant = p.variants.find((v) => v.stock > 0) || p.variants[0]
-      setSelectedVariantId(defaultVariant?.id ?? null)
-      setLoading(false)
-    })
+    return () => {
+      active = false
+    }
   }, [productId])
 
   // Sticky Add to Cart observer: show sticky bar when buy box scrolls off-screen
@@ -114,6 +130,25 @@ export default function Product() {
             <div className="h-20 w-full bg-black/10 rounded-xs" />
             <div className="h-12 w-full bg-black/20 rounded-xs" />
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-24 text-center">
+        <h1 className="text-3xl font-extrabold uppercase tracking-tight text-ink">
+          Something Went Wrong
+        </h1>
+        <p className="mt-3 text-sm text-black/60">{error}</p>
+        <div className="mt-8">
+          <Link
+            to="/shop"
+            className="inline-block rounded-xs bg-black px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-black/80"
+          >
+            Explore All Products
+          </Link>
         </div>
       </div>
     )
